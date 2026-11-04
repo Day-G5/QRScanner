@@ -71,6 +71,7 @@ Declared and used:
 - VIBRATE (optional vibration on scan).
 - ACCESS_WIFI_STATE and CHANGE_WIFI_STATE (adding a scanned Wi-Fi network, only when the user chooses it).
 - com.android.vending.BILLING (Remove ads purchase).
+- Added by libraries in the merged manifest (verified in the debug build): com.google.android.gms.permission.AD_ID and ACCESS_ADSERVICES_AD_ID / ATTRIBUTION / TOPICS (AdMob; declare the Advertising ID in Play Console's Ads ID question as used for advertising), WAKE_LOCK and FOREGROUND_SERVICE (CameraX / ML Kit / AdMob internals; the app starts no foreground service).
 
 Not used, and must not be declared:
 - Storage and media permissions (READ_MEDIA_IMAGES, READ_MEDIA_VIDEO, READ_EXTERNAL_STORAGE). Gallery images are chosen through the Android system photo picker. CSV export uses a location the user picks.
