@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">QR &amp; Barcode Scanner</string>
+
+    <!-- Navigation -->
+    <string name="scan">Scan</string>
+    <string name="generate">Create</string>
+    <string name="history">History</string>
+    <string name="settings">Settings</string>
+    <string name="back">Back</string>
+
+    <!-- Common -->
+    <string name="cancel">Cancel</string>
+    <string name="clear">Clear</string>
+    <string name="delete">Delete</string>
+    <string name="copy">Copy</string>
+    <string name="copied">Copied</string>
+    <string name="share">Share</string>
+    <string name="show">Show</string>
+    <string name="hide">Hide</string>
+    <string name="favourite">Add to favourites</string>
+    <string name="unfavourite">Remove from favourites</string>
+    <string name="no_app_for_action">No app found to do that.</string>
+
+    <!-- Scan -->
+    <string name="scan_hint">Point at a QR code or barcode · pinch to zoom</string>
+    <string name="scan_from_gallery">Scan from gallery</string>
+    <string name="torch_on">Turn torch on</string>
+    <string name="torch_off">Turn torch off</string>
+    <string name="no_code_in_image">No QR code or barcode found in that image.</string>
+    <string name="camera_needed_title">Camera access needed</string>
+    <string name="camera_needed_body">The camera is used only to read codes on your device. Nothing from the camera is stored or uploaded. You can also scan a code from a saved image.</string>
+    <string name="allow_camera">Allow camera</string>
+    <string name="open_settings">Open app settings</string>
+
+    <!-- Result -->
+    <string name="actions">Actions</string>
+    <string name="raw_content">Content</string>
+    <string name="opens_site">This code opens</string>
+    <string name="open_in_browser">Open in browser</string>
+    <string name="copy_link">Copy link</string>
+    <string name="warn_not_https">This link is not encrypted (http). Do not enter passwords or payment details.</string>
+    <string name="warn_ip">The address is a raw IP number, not a normal website name.</string>
+    <string name="warn_punycode">The domain uses special characters that can imitate another site. Check it carefully.</string>
+    <string name="warn_user_info">The link contains a hidden user name before the real address, a common trick to fake a site name.</string>
+    <string name="warn_shortener">This is a link shortener, so the real destination is hidden until you open it.</string>
+    <string name="security">Security</string>
+    <string name="sec_open">Open network</string>
+    <string name="sec_wep">WEP</string>
+    <string name="sec_wpa2">WPA / WPA2</string>
+    <string name="sec_wpa3">WPA3</string>
+    <string name="hidden_network">Hidden network</string>
+    <string name="password">Password</string>
+    <string name="connect_wifi">Connect to this network</string>
+    <string name="copy_password">Copy password</string>
+    <string name="copy_network_name">Copy network name</string>
+    <string name="wep_note">WEP networks cannot be added automatically. Copy the password and connect in Wi-Fi settings.</string>
+    <string name="wifi_suggested">Network added. Approve it from the notification to connect.</string>
+    <string name="wifi_failed">Could not add the network.</string>
+    <string name="add_contact">Add to contacts</string>
+    <string name="call_number">Call %1$s</string>
+    <string name="send_sms">Send message</string>
+    <string name="send_email">Send email</string>
+    <string name="copy_number">Copy number</string>
+    <string name="copy_address">Copy address</string>
+    <string name="show_on_map">Show on map</string>
+    <string name="add_to_calendar">Add to calendar</string>
+    <string name="search_web">Search the web</string>
+    <string name="product_hint">Retail barcode. Search the web to find the product.</string>
+    <string name="product_isbn">Book barcode (ISBN). Search the web to find the book.</string>
+    <string name="coordinates">Coordinates</string>
+    <string name="organization">Organization</string>
+    <string name="phone">Phone</string>
+    <string name="email">Email</string>
+    <string name="address">Address</string>
+    <string name="website">Website</string>
+    <string name="note">Note</string>
+    <string name="subject">Subject</string>
+    <string name="starts">Starts</string>
+    <string name="ends">Ends</string>
+    <string name="location">Location</string>
+
+    <!-- Create -->
+    <string name="gen_text">Text</string>
+    <string name="gen_url">Link</string>
+    <string name="gen_wifi">Wi-Fi</string>
+    <string name="gen_contact">Contact</string>
+    <string name="gen_email">Email</string>
+    <string name="gen_phone">Phone</string>
+    <string name="gen_barcode">Barcode</string>
+    <string name="network_name">Network name (SSID)</string>
+    <string name="name">Name</string>
+    <string name="email_address">Email address</string>
+    <string name="message">Message</string>
+    <string name="barcode_content">Barcode content</string>
+    <string name="colours">Colours</string>
+    <string name="code_colour">Code colour</string>
+    <string name="background_colour">Background colour</string>
+    <string name="preview">Preview</string>
+    <string name="generated_code">Generated code</string>
+    <string name="enter_content">Enter some content to create a code.</string>
+    <string name="save_to_gallery">Save image</string>
+    <string name="saved">Saved</string>
+    <string name="saved_to_gallery">Saved to Pictures/QR Scanner</string>
+    <string name="save_failed">Could not save the image.</string>
+
+    <!-- History -->
+    <string name="search_history">Search history</string>
+    <string name="favourites">Favourites</string>
+    <string name="history_empty">Scanned and created codes appear here.</string>
+    <string name="history_no_match">Nothing matches.</string>
+    <string name="scanned">Scanned</string>
+    <string name="created">Created</string>
+    <string name="export_csv">Export as CSV</string>
+    <string name="exported">History exported.</string>
+    <string name="export_failed">Export failed.</string>
+    <string name="clear_history">Clear history</string>
+    <string name="clear_history_message">Delete the saved scans and created codes from this device?</string>
+    <string name="keep_favourites">Keep favourites</string>
+
+    <!-- Settings -->
+    <string name="scanning">Scanning</string>
+    <string name="beep">Beep on scan</string>
+    <string name="vibrate">Vibrate on scan</string>
+    <string name="auto_open">Open links automatically</string>
+    <string name="auto_open_desc">Off is safer. Links that look suspicious are never opened automatically.</string>
+    <string name="save_scans">Save scans to history</string>
+    <string name="save_scans_desc">History stays on this device.</string>
+    <string name="theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="ads">Ads</string>
+    <string name="ads_removed">Ads removed. Thank you!</string>
+    <string name="remove_ads">Remove ads</string>
+    <string name="remove_ads_price">Remove ads (%1$s)</string>
+    <string name="restore_purchase">Restore purchase</string>
+    <string name="privacy_choices">Privacy and ad choices</string>
+    <string name="about">About</string>
+    <string name="privacy_policy">Privacy policy</string>
+    <string name="version_fmt">Version %1$s</string>
+
+    <!-- Billing -->
+    <string name="billing_unavailable">Purchases are not available right now.</string>
+    <string name="billing_failed">The purchase could not be completed.</string>
+    <string name="billing_pending">Your purchase is pending. Ads will be removed once it completes.</string>
+</resources>
