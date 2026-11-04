@@ -249,4 +249,12 @@ class ResultParserTest {
         val junk = listOf("BEGIN:VCARD", "BEGIN:VEVENT", "WIFI:", "MECARD:", "geo:", "mailto:", "sms:", "tel:", "\u0000\u0001", "https://", "https://[::1")
         for (s in junk) ResultParser.parse(s)
     }
+
+    @Test fun spoofedAuthoritiesAreRejectedOrFlagged() {
+        parse<ParsedCode.Text>("https://evil.com\\@good.com")
+        parse<ParsedCode.Text>("https://good.com%2F.evil.com")
+        assertTrue(UrlWarning.NON_ASCII_HOST in parse<ParsedCode.Url>("https://аpple.com").warnings)
+        assertTrue(UrlWarning.IP_ADDRESS in parse<ParsedCode.Url>("http://2130706433/").warnings)
+        assertTrue(UrlWarning.IP_ADDRESS in parse<ParsedCode.Url>("http://0x7f.1/").warnings)
+    }
 }

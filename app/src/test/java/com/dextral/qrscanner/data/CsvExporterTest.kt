@@ -37,4 +37,11 @@ class CsvExporterTest {
     @Test fun likeEscaping() {
         assertEquals("100\\%\\_x\\\\", HistoryRepository.escapeLike("100%_x\\"))
     }
+
+    @Test fun wifiPasswordsAreMasked() {
+        val w = item("WIFI:T:WPA;S:Home;P:se\\;cret;H:true;;").copy(type = "WIFI")
+        assertEquals("WIFI:T:WPA;S:Home;P:***;H:true;;", CsvExporter.maskSecrets(w))
+        assertEquals("WIFI:P:***;S:x;;", CsvExporter.maskSecrets(item("WIFI:P:abc;S:x;;").copy(type = "WIFI")))
+        assertEquals("WIFI:T:WPA;S:Home;P:abc;;", CsvExporter.maskSecrets(item("WIFI:T:WPA;S:Home;P:abc;;")))
+    }
 }

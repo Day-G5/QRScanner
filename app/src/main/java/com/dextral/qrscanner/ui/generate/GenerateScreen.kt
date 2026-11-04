@@ -163,20 +163,23 @@ fun GenerateScreen(container: AppContainer, showAds: Boolean) {
         }
     }
 
-    fun fileName() = "qr-" + System.currentTimeMillis() / 1000
+    fun afterAd(action: () -> Unit) {
+        val activity = context.findActivity()
+        if (activity == null) action() else container.adsManager.onActionFinished(activity, action)
+    }
+
+    fun fileName() ="qr-" + System.currentTimeMillis() / 1000
 
     val legacySave = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("image/png")) { uri ->
         val bmp = bitmap
         if (uri != null && bmp != null) {
             val ok = ImageExport.writePng(context, bmp, uri)
             Toast.makeText(context, if (ok) R.string.saved else R.string.save_failed, Toast.LENGTH_SHORT).show()
-            if (ok) recordOnce()
+            if (ok) {
+                recordOnce()
+                afterAd { }
+            }
         }
-    }
-
-    fun afterAd(action: () -> Unit) {
-        val activity = context.findActivity()
-        if (activity == null) action() else container.adsManager.onActionFinished(activity, action)
     }
 
     Column(Modifier.fillMaxSize()) {
@@ -246,20 +249,29 @@ fun GenerateScreen(container: AppContainer, showAds: Boolean) {
                         )
                     }
                     ActionButton(Icons.Filled.Save, stringResource(R.string.save_to_gallery), {
-                        afterAd {
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                                val ok = ImageExport.saveToGallery(context, bmp, fileName()) != null
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                            scope.launch {
+                                val ok = withContext(Dispatchers.IO) { runCatching { ImageExport.saveToGallery(context, bmp, fileName()) }.getOrNull() != null }
                                 Toast.makeText(context, if (ok) R.string.saved_to_gallery else R.string.save_failed, Toast.LENGTH_SHORT).show()
-                                if (ok) recordOnce()
-                            } else {
-                                legacySave.launch(fileName() + ".png")
+                                if (ok) {
+                                    recordOnce()
+                                    // The save has already happened; the ad (if the cap allows) only follows it.
+                                    afterAd { }
+                                }
                             }
+                        } else {
+                            legacySave.launch(fileName() + ".png")
                         }
                     }, primary = true)
                     ActionButton(Icons.Filled.Share, stringResource(R.string.share), {
-                        afterAd {
-                            recordOnce()
-                            ImageExport.shareImage(context, bmp, fileName())
+                        scope.launch {
+                            val intent = withContext(Dispatchers.IO) { ImageExport.prepareShare(context, bmp, fileName()) }
+                            if (intent == null) {
+                                Toast.makeText(context, R.string.save_failed, Toast.LENGTH_SHORT).show()
+                            } else {
+                                recordOnce()
+                                context.startActivity(intent)
+                            }
                         }
                     })
                 }

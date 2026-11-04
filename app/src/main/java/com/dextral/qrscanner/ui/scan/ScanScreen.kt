@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.SystemClock
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -74,6 +75,7 @@ fun ScanScreen(onCode: (RawCode) -> Unit, showMessage: (Int) -> Unit) {
     var torch by remember { mutableStateOf(false) }
     val handle = remember { CameraHandle() }
     val locked = remember { AtomicBoolean(false) }
+    val debounce = remember { CodeDebounce() }
 
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         granted = it
@@ -89,6 +91,7 @@ fun ScanScreen(onCode: (RawCode) -> Unit, showMessage: (Int) -> Unit) {
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         locked.set(false)
+        debounce.seenAt = SystemClock.elapsedRealtime()
         torch = false
         handle.setTorch(false)
         granted = hasCamera(context)
@@ -102,7 +105,17 @@ fun ScanScreen(onCode: (RawCode) -> Unit, showMessage: (Int) -> Unit) {
         if (granted) {
             CameraScanner(
                 handle = handle,
-                onCode = { code -> if (locked.compareAndSet(false, true)) currentOnCode.value(code) },
+                onCode = { code ->
+                    val now = SystemClock.elapsedRealtime()
+                    if (code.text == debounce.raw && now - debounce.seenAt < SAME_CODE_GAP_MS) {
+                        // Same code still in view (e.g. back from the browser): wait until it leaves the frame.
+                        debounce.seenAt = now
+                    } else if (locked.compareAndSet(false, true)) {
+                        debounce.raw = code.text
+                        debounce.seenAt = now
+                        currentOnCode.value(code)
+                    }
+                },
                 modifier = Modifier.fillMaxSize(),
             )
             Reticle(Modifier.fillMaxSize())
@@ -149,6 +162,14 @@ fun ScanScreen(onCode: (RawCode) -> Unit, showMessage: (Int) -> Unit) {
             )
         }
     }
+}
+
+private const val SAME_CODE_GAP_MS = 1500L
+
+/** Remembers the last accepted code and when it was last seen, so one code in view is not reported repeatedly. */
+private class CodeDebounce {
+    var raw: String? = null
+    var seenAt: Long = 0L
 }
 
 private fun hasCamera(context: android.content.Context) =

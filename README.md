@@ -104,8 +104,7 @@ IAP_REMOVE_ADS_ID=remove_ads
 PRIVACY_POLICY_URL=https://your.domain/qrscanner/privacy
 ```
 
-Without them, release builds fall back to Google's test IDs and a placeholder privacy URL (see the top of
-`app/build.gradle.kts`; a build warning is printed). Debug builds always use test ads. Then:
+Without them, release builds fall back to Google test IDs and a placeholder privacy URL (build warnings are printed; add `STRICT_RELEASE=true` to make that a build error). Debug builds always use test ads. Then:
 
 ```bash
 ./gradlew bundleRelease   # app/build/outputs/bundle/release/app-release.aab

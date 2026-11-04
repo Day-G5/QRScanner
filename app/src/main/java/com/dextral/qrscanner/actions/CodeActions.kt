@@ -60,8 +60,9 @@ object CodeActions {
 
     /** Only http(s) URLs are ever opened. */
     fun openUrl(context: Context, url: String) {
-        if (!url.startsWith("http://", true) && !url.startsWith("https://", true)) return
-        context.start(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE))
+        val uri = try { Uri.parse(url) } catch (_: Exception) { return }
+        if ((uri.scheme != "http" && uri.scheme != "https") || uri.host.isNullOrEmpty()) return
+        context.start(Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE))
     }
 
     fun dial(context: Context, number: String) {
@@ -122,7 +123,10 @@ object CodeActions {
     /** Whether [connectWifi] can add the network directly (open/WPA2/WPA3 on Android 10+). Otherwise copy the password. */
     fun canSuggestWifi(wifi: ParsedCode.Wifi): Boolean =
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && wifi.security != WifiAuth.WEP &&
-            (wifi.security == WifiAuth.OPEN || !wifi.password.isNullOrEmpty())
+            (wifi.security == WifiAuth.OPEN || isValidPassphrase(wifi.password))
+
+    /** WPA passphrases are 8-63 printable ASCII characters; the framework throws for anything else. */
+    internal fun isValidPassphrase(p: String?): Boolean = p != null && p.length in 8..63 && p.all { it.code in 32..126 }
 
     private fun suggestion(wifi: ParsedCode.Wifi): WifiNetworkSuggestion {
         val b = WifiNetworkSuggestion.Builder().setSsid(wifi.ssid).setIsHiddenSsid(wifi.hidden)
@@ -140,7 +144,10 @@ object CodeActions {
      */
     fun connectWifi(context: Context, wifi: ParsedCode.Wifi) {
         if (!canSuggestWifi(wifi)) return
-        val s = suggestion(wifi)
+        val s = try { suggestion(wifi) } catch (_: IllegalArgumentException) {
+            context.toast(R.string.wifi_failed)
+            return
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             val i = Intent(Settings.ACTION_WIFI_ADD_NETWORKS)
                 .putParcelableArrayListExtra(Settings.EXTRA_WIFI_NETWORK_LIST, arrayListOf(s))
@@ -149,7 +156,7 @@ object CodeActions {
             val wm = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
             // Replace any earlier suggestion for the same network, then add it.
             wm.removeNetworkSuggestions(listOf(s))
-            val status = wm.addNetworkSuggestions(listOf(s))
+            val status = try { wm.addNetworkSuggestions(listOf(s)) } catch (_: Exception) { -1 }
             context.toast(if (status == WifiManager.STATUS_NETWORK_SUGGESTIONS_SUCCESS) R.string.wifi_suggested else R.string.wifi_failed)
         }
     }

@@ -46,6 +46,8 @@ object ResultParser {
 
     private val URL_REGEX = Regex("^(https?)://([^\\s/?#]+)[^\\s]*$", RegexOption.IGNORE_CASE)
     private val IPV4_REGEX = Regex("^\\d{1,3}(\\.\\d{1,3}){3}$")
+    private val NUMERIC_HOST_REGEX = Regex("^(0x[0-9a-f]+|\\d+)(\\.(0x[0-9a-f]+|\\d+))*$")
+    private val BIDI_CHARS = "‎‏‪‫‬‭‮⁦⁧⁨⁩"
     private val SHORTENERS = setOf(
         "bit.ly", "t.co", "tinyurl.com", "goo.gl", "ow.ly", "is.gd", "buff.ly", "rebrand.ly", "cutt.ly",
         "shorturl.at", "tiny.cc", "rb.gy", "t.ly", "lnkd.in", "s.id",
@@ -55,6 +57,8 @@ object ResultParser {
         val m = URL_REGEX.matchEntire(text) ?: return null
         val isHttps = m.groupValues[1].equals("https", ignoreCase = true)
         val authority = m.groupValues[2]
+        // Browsers treat "\" like "/", and %, control or bidi characters can disguise the real host: do not guess, show as text.
+        if (authority.any { it == '\\' ||it == '%' || it.isISOControl() || it in BIDI_CHARS }) return null
         val at = authority.lastIndexOf('@')
         val hasUserInfo = at >= 0
         val hostPort = if (hasUserInfo) authority.substring(at + 1) else authority
@@ -69,7 +73,8 @@ object ResultParser {
 
         val warnings = buildList {
             if (!isHttps) add(UrlWarning.NOT_HTTPS)
-            if (IPV4_REGEX.matches(host) || host.startsWith("[")) add(UrlWarning.IP_ADDRESS)
+            if (IPV4_REGEX.matches(host) || NUMERIC_HOST_REGEX.matches(host) || host.startsWith("[")) add(UrlWarning.IP_ADDRESS)
+            if (host.any { it.code > 127 }) add(UrlWarning.NON_ASCII_HOST)
             if (host.split('.').any { it.startsWith("xn--") }) add(UrlWarning.PUNYCODE)
             if (hasUserInfo) add(UrlWarning.USER_INFO)
             if (host.removePrefix("www.") in SHORTENERS) add(UrlWarning.SHORTENER)

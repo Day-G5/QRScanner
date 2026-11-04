@@ -78,7 +78,9 @@ fun ResultScreen(container: AppContainer, onClose: () -> Unit) {
         return
     }
 
+    val closing = remember { java.util.concurrent.atomic.AtomicBoolean(false) }
     fun close() {
+        if (!closing.compareAndSet(false, true)) return // ignore double taps: popping twice would empty the back stack
         val activity = context.findActivity()
         if (activity == null) onClose() else container.adsManager.onActionFinished(activity, onClose)
     }
@@ -157,7 +159,7 @@ fun ResultScreen(container: AppContainer, onClose: () -> Unit) {
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton({ CodeActions.copy(context, r.raw) }) { Text(stringResource(R.string.copy)) }
+                TextButton({ CodeActions.copy(context, r.raw, sensitive = r.parsed is ParsedCode.Wifi) }) { Text(stringResource(R.string.copy)) }
                 TextButton({ CodeActions.shareText(context, r.raw) }) { Text(stringResource(R.string.share)) }
             }
         }
@@ -254,6 +256,7 @@ private fun UrlResult(p: ParsedCode.Url) {
                             UrlWarning.PUNYCODE -> R.string.warn_punycode
                             UrlWarning.USER_INFO -> R.string.warn_user_info
                             UrlWarning.SHORTENER -> R.string.warn_shortener
+                            UrlWarning.NON_ASCII_HOST -> R.string.warn_non_ascii
                         }
                     ),
                     color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodyMedium,

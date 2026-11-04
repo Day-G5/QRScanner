@@ -25,6 +25,15 @@ if (findProperty("ADMOB_APP_ID") == null && gradle.startParameter.taskNames.any 
 val removeAdsProductId =(findProperty("IAP_REMOVE_ADS_ID") as String?) ?: "remove_ads"
 val privacyPolicyUrl = (findProperty("PRIVACY_POLICY_URL") as String?) ?: "https://example.com/qrscanner/privacy" // TODO: host PRIVACY_POLICY.md and set the real URL
 
+val isReleaseBuild = gradle.startParameter.taskNames.any { it.contains("Release", ignoreCase = true) }
+if (isReleaseBuild && findProperty("PRIVACY_POLICY_URL") == null) {
+    logger.warn("WARNING: PRIVACY_POLICY_URL not set - the in-app privacy link points to a placeholder. Play requires a real, public policy URL.")
+}
+// Opt in with -PSTRICT_RELEASE=true (or in ~/.gradle/gradle.properties) to make placeholder IDs fail the release build.
+if (isReleaseBuild && findProperty("STRICT_RELEASE") == "true" && (findProperty("ADMOB_APP_ID") == null || findProperty("PRIVACY_POLICY_URL") == null)) {
+    throw GradleException("STRICT_RELEASE: set ADMOB_APP_ID, ADMOB_BANNER_ID, ADMOB_INTERSTITIAL_ID and PRIVACY_POLICY_URL before building a release.")
+}
+
 val keystorePropsFile = rootProject.file("keystore.properties")
 val keystoreProps = Properties().apply {
     if (keystorePropsFile.exists()) keystorePropsFile.inputStream().use { load(it) }

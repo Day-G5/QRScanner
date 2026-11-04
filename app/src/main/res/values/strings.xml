@@ -43,6 +43,7 @@
     <string name="warn_ip">The address is a raw IP number, not a normal website name.</string>
     <string name="warn_punycode">The domain uses special characters that can imitate another site. Check it carefully.</string>
     <string name="warn_user_info">The link contains a hidden user name before the real address, a common trick to fake a site name.</string>
+    <string name="warn_non_ascii">The domain contains non-English letters that can look like another site. Check it carefully.</string>
     <string name="warn_shortener">This is a link shortener, so the real destination is hidden until you open it.</string>
     <string name="security">Security</string>
     <string name="sec_open">Open network</string>

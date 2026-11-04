@@ -43,10 +43,15 @@ object ImageExport {
         false
     }
 
-    fun shareImage(context: Context, bitmap: Bitmap, baseName: String) {
+    /**
+     * Writes the PNG to the app cache and returns a share chooser intent, or null on failure.
+     * Does disk I/O: call from a background thread, then start the intent on the main thread.
+     */
+    fun prepareShare(context: Context, bitmap: Bitmap, baseName: String): Intent? = try {
         val dir = File(context.cacheDir, "shared").apply { mkdirs() }
-        // Keep the cache from growing: only the latest shared image is needed.
-        dir.listFiles()?.forEach { it.delete() }
+        // Keep the cache from growing, but leave recent files alone in case a share is still reading one.
+        val cutoff = System.currentTimeMillis() - 10 * 60_000L
+        dir.listFiles()?.filter { it.lastModified() < cutoff }?.forEach { it.delete() }
         val file = File(dir, "$baseName.png")
         file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
@@ -55,6 +60,8 @@ object ImageExport {
             putExtra(Intent.EXTRA_STREAM, uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    } catch (_: Exception) {
+        null
     }
 }

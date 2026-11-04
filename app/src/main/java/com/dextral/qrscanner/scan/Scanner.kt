@@ -2,7 +2,12 @@ package com.dextral.qrscanner.scan
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import kotlin.math.max
 import android.util.Size
 import androidx.camera.core.CameraInfo
 import androidx.camera.core.ImageAnalysis
@@ -63,18 +68,36 @@ object MlKitScanner {
 
     /** Decodes a code from an image chosen with the system photo picker. [onResult] gets null if none was found. */
     fun scanImage(context: Context, uri: Uri, onResult: (RawCode?) -> Unit) {
-        val client = newClient()
-        val image = try {
-            InputImage.fromFilePath(context, uri)
-        } catch (_: Exception) {
-            client.close()
-            onResult(null)
-            return
+        val main = Handler(Looper.getMainLooper())
+        imageExecutor.execute {
+            // Decode (downsampled) off the main thread; ML Kit callbacks arrive on main.
+            val bitmap = decodeScaled(context.applicationContext, uri)
+            if (bitmap == null) {
+                main.post { onResult(null) }
+                return@execute
+            }
+            val client = newClient()
+            client.process(InputImage.fromBitmap(bitmap, 0))
+                .addOnSuccessListener { onResult(toRaw(it)) }
+                .addOnFailureListener { onResult(null) }
+                .addOnCompleteListener { client.close() }
         }
-        client.process(image)
-            .addOnSuccessListener { onResult(toRaw(it)) }
-            .addOnFailureListener { onResult(null) }
-            .addOnCompleteListener { client.close() }
+    }
+
+    private val imageExecutor = Executors.newSingleThreadExecutor()
+    private const val MAX_IMAGE_SIDE = 2400
+
+    private fun decodeScaled(context: Context, uri: Uri): Bitmap? = try {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+        var sample = 1
+        while (max(bounds.outWidth, bounds.outHeight) / sample > MAX_IMAGE_SIDE) sample *= 2
+        val opts = BitmapFactory.Options().apply { inSampleSize = sample }
+        context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, opts) }
+    } catch (_: Exception) {
+        null
+    } catch (_: OutOfMemoryError) {
+        null
     }
 }
 
@@ -128,14 +151,11 @@ fun CameraScanner(handle: CameraHandle, onCode: (RawCode) -> Unit, modifier: Mod
         controller.bindToLifecycle(lifecycleOwner)
         handle.controller = controller
         onDispose {
+            // Stop frames first, then release the detector and executor they use.
             handle.controller = null
             controller.clearImageAnalysisAnalyzer()
             controller.unbind()
             previewView.controller = null
-        }
-    }
-    DisposableEffect(Unit) {
-        onDispose {
             scanner.close()
             executor.shutdown()
         }

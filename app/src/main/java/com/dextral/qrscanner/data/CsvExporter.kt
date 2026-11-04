@@ -15,12 +15,18 @@ object CsvExporter {
         for (i in items) {
             val time = Instant.ofEpochMilli(i.timestampMs).atOffset(ZoneOffset.UTC).format(TIME)
             sb.append(
-                listOf(time, i.kind, i.type, i.format, if (i.favorite) "yes" else "no", i.title, i.content)
+                listOf(time, i.kind, i.type, i.format, if (i.favorite) "yes" else "no", i.title, maskSecrets(i))
                     .joinToString(",") { cell(it) }
             ).append("\r\n")
         }
         return sb.toString()
     }
+
+    private val WIFI_PASSWORD = Regex("(?i)((?:;|WIFI:)P:)((?:\\\\.|[^;\\\\])*)")
+
+    /** Wi-Fi passwords are not written to exported files. */
+    internal fun maskSecrets(i: HistoryEntity): String =
+        if (i.type == "WIFI") i.content.replace(WIFI_PASSWORD, "$1***") else i.content
 
     /**
      * Quotes a cell when needed and defuses spreadsheet formula injection: a scanned code starting with = + - @

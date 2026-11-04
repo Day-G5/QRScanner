@@ -86,7 +86,7 @@ fun SettingsScreen(container: AppContainer) {
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             SectionTitle(stringResource(R.string.about))
             TextButton({
-                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(BuildConfig.PRIVACY_POLICY_URL)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                com.dextral.qrscanner.actions.CodeActions.openUrl(context, BuildConfig.PRIVACY_POLICY_URL)
             }) { Text(stringResource(R.string.privacy_policy)) }
             Text(
                 stringResource(R.string.version_fmt, BuildConfig.VERSION_NAME),

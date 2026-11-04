@@ -122,6 +122,9 @@ enum class UrlWarning {
     /** URL contains user@ before the host, a common spoofing trick. */
     USER_INFO,
 
+    /** Host contains non-ASCII letters, which can imitate another site (homograph). */
+    NON_ASCII_HOST,
+
     /** Known link shortener: the real destination is hidden. */
     SHORTENER,
 }

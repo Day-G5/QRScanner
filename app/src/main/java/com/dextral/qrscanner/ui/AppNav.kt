@@ -87,13 +87,16 @@ fun AppNav(container: AppContainer) {
         Feedback.scanned(context, s.beep, s.vibrate)
         val parsed = ResultParser.parse(code.text, code.format)
         scope.launch {
+            // A failing database must never block showing the result.
             val id = if (s.saveScans) {
-                container.historyRepository.add(
-                    HistoryEntity(
-                        kind = HistoryEntity.SCANNED, format = code.format.name, type = parsed.type.name,
-                        content = code.text, title = parsed.title, timestampMs = System.currentTimeMillis(),
+                runCatching {
+                    container.historyRepository.add(
+                        HistoryEntity(
+                            kind = HistoryEntity.SCANNED, format = code.format.name, type = parsed.type.name,
+                            content = code.text, title = parsed.title, timestampMs = System.currentTimeMillis(),
+                        )
                     )
-                )
+                }.getOrNull()
             } else null
             container.currentResult.value = ScanResult(code.text, code.format, parsed, id)
             // Auto-open is opt-in and skipped for anything that looks suspicious: those always show the result first.
